@@ -6,4 +6,3 @@ export { default as Banner } from "./components/Banner";
 export { default as ProductDetails } from "./components/ProductDetails";
 export { default as SimilarProducts } from "./components/SimilarProducts";
 export * from "./actions/product.actions";
-export * from "./actions/recommendation.actions";

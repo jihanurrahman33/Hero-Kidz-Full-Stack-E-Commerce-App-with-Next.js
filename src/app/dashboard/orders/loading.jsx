@@ -1,3 +1,6 @@
+// Fixed widths: Cache Components rejects Math.random() during prerender.
+const HEADER_WIDTHS = [72, 104, 88, 116, 64];
+
 const TableLoading = () => {
   return (
     <div>
@@ -6,11 +9,11 @@ const TableLoading = () => {
       <div className="bg-base-100 rounded-2xl shadow-sm overflow-hidden">
         {/* Table header */}
         <div className="flex gap-4 px-5 py-3 bg-base-200/50">
-          {Array.from({ length: 5 }).map((_, i) => (
+          {HEADER_WIDTHS.map((width) => (
             <div
-              key={i}
+              key={width}
               className="h-3 bg-base-300 rounded animate-pulse"
-              style={{ width: `${60 + Math.random() * 60}px` }}
+              style={{ width: `${width}px` }}
             />
           ))}
         </div>

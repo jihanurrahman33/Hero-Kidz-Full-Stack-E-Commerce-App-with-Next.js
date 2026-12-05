@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { navigation } from "next/cache";
 import { notFound } from "next/navigation";
 import blogs from "@/features/blog/data/blogs";
 import BlogDetails from "@/features/blog/components/BlogDetails";
@@ -13,6 +16,24 @@ export async function generateMetadata({ params }) {
   };
 }
 
+// Everything below navigation() is left out of ordinary prefetches.
+async function NextArticle({ params }) {
+  await navigation();
+  const { id } = await params;
+  const index = blogs.findIndex((b) => b._id === Number(id));
+  if (index < 0) return null;
+  const next = blogs[(index + 1) % blogs.length];
+
+  return (
+    <div className="text-center mt-4">
+      {/* The likely next click, so also prefetch its deferred content. */}
+      <Link href={`/blog/${next._id}`} prefetch="navigation" className="link link-primary">
+        Next article: {next.name}
+      </Link>
+    </div>
+  );
+}
+
 export default async function BlogDetailPage({ params }) {
   const { id } = await params;
   const blog = blogs.find((b) => b._id === Number(id));
@@ -25,6 +46,9 @@ export default async function BlogDetailPage({ params }) {
         { label: blog.name },
       ]} />
       <BlogDetails blog={blog} />
+      <Suspense fallback={<p className="text-center mt-4">Loading next article...</p>}>
+        <NextArticle params={params} />
+      </Suspense>
     </div>
   );
 }

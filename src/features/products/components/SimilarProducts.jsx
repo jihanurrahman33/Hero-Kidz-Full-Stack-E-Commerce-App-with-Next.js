@@ -1,17 +1,29 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import ProductCard from "./ProductCard";
-import { getSimilarProducts } from "../actions/recommendation.actions";
 
 const SimilarProducts = ({ id }) => {
   const [similarProducts, setSimilarProducts] = useState([]);
 
   useEffect(() => {
+    if (!id) return;
+    const controller = new AbortController();
+
     const fetchSimilar = async () => {
-      const products = await getSimilarProducts(id);
-      setSimilarProducts(products);
+      try {
+        const res = await fetch(`/api/products/${encodeURIComponent(id)}/similar`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error(`Request failed with ${res.status}`);
+        setSimilarProducts(await res.json());
+      } catch (error) {
+        if (error.name === "AbortError") return;
+        console.error("Error fetching recommendations:", error);
+        setSimilarProducts([]);
+      }
     };
-    if (id) fetchSimilar();
+    fetchSimilar();
+    return () => controller.abort();
   }, [id]);
 
   if (!similarProducts.length) return null;

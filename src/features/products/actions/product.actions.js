@@ -1,5 +1,9 @@
 import { collections, dbConnect } from "@/lib/dbConnect";
 import { ObjectId } from "mongodb";
+import { cacheLife, cacheTag } from "next/cache";
+
+// Admin product mutations call updateTag(PRODUCTS_TAG) to expire these entries.
+export const PRODUCTS_TAG = "products";
 
 // Helper to serialize MongoDB documents for client components
 const serialize = (doc) => ({
@@ -79,7 +83,18 @@ export const getFilteredProducts = async (filters = {}) => {
   };
 };
 
+// Not used for search results: their cache keys are mostly unique.
+export const getFeaturedProducts = async (limit, sort) => {
+  "use cache: remote";
+  cacheLife("hours");
+  cacheTag(PRODUCTS_TAG);
+  return getFilteredProducts({ limit, sort });
+};
+
 export const getCategories = async () => {
+  "use cache: remote";
+  cacheLife("hours");
+  cacheTag(PRODUCTS_TAG);
   const productsCollection = await dbConnect(collections.PRODUCTS);
   // Use aggregation instead of distinct() which isn't supported with apiStrict
   const result = await productsCollection
@@ -92,10 +107,13 @@ export const getCategories = async () => {
 };
 
 export const getSingleProduct = async (id) => {
-  if (id.length != 24) {
+  "use cache: remote";
+  cacheLife("hours");
+  cacheTag(PRODUCTS_TAG);
+  if (!ObjectId.isValid(id) || id.length !== 24) {
     return {};
   }
   const query = { _id: new ObjectId(id) };
   const product = await (await dbConnect(collections.PRODUCTS)).findOne(query);
-  return { ...product, _id: product._id.toString() } || {};
+  return product ? serialize(product) : {};
 };

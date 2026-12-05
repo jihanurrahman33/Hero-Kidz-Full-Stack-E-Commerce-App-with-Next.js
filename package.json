@@ -6,13 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "analyze": "next build --analyze",
+    "upgrade:agent": "npx next@canary upgrade --agent=latest",
+    "upgrade:ci": "npx next@canary upgrade --ci latest",
+    "test:go": "go test ./internal/..."
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "daisyui": "^5.5.14",
     "mongodb": "^7.0.0",
-    "next": "16.1.1",
+    "next": "16.5.0",
     "next-auth": "^4.24.13",
     "nodemailer": "^7.0.12",
     "react": "19.2.3",
@@ -23,7 +27,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",
     "eslint": "^9",
-    "eslint-config-next": "16.1.1",
+    "eslint-config-next": "16.5.0",
     "tailwindcss": "^4.1.18"
   },
   "browserslist": "> 1%"
