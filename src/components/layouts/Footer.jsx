@@ -2,6 +2,14 @@ import React from "react";
 import Logo from "./Logo";
 import Link from "next/link";
 import { FaFacebook, FaInstagram, FaYoutube } from "react-icons/fa";
+import { cacheLife } from "next/cache";
+
+// Cache Components rejects reading the clock during prerender unless cached.
+const CopyrightYear = async () => {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+};
 
 const Footer = () => {
   return (
@@ -43,7 +51,7 @@ const Footer = () => {
         </nav>
       </div>
       <div className="border-t border-neutral-content/10 py-4 text-center text-sm">
-        <p>© {new Date().getFullYear()} Hero Kidz. All rights reserved.</p>
+        <p>© <CopyrightYear /> Hero Kidz. All rights reserved.</p>
       </div>
     </footer>
   );

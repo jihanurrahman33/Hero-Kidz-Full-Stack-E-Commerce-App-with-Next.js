@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Geist, Geist_Mono, Poppins } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -108,7 +109,10 @@ export default function RootLayout({ children }) {
         <html lang="en">
           <body className={`${poppins.className} antialiased`}>
             <header className="py-2 md:w-11/12 mx-auto">
-              <Navbar></Navbar>
+              {/* usePathname() is URL data, so the navbar needs a Suspense boundary. */}
+              <Suspense fallback={<div className="navbar" />}>
+                <Navbar></Navbar>
+              </Suspense>
             </header>
             <main className="py-2 md:w-11/12 mx-auto min-h[calc(100vh -302px)]">
               {" "}

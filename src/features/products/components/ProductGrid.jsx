@@ -1,10 +1,15 @@
 import React from "react";
+import { connection } from "next/server";
 import ProductCard from "./ProductCard";
-import { getFilteredProducts } from "../actions/product.actions";
+import { getFeaturedProducts, getFilteredProducts } from "../actions/product.actions";
 import Pagination from "@/components/ui/Pagination";
 
-const ProductGrid = async ({ filters = {}, hidePagination = false }) => {
-  const { products, total, page, totalPages } = await getFilteredProducts(filters);
+const ProductGrid = async ({ filters = {}, hidePagination = false, featured = false }) => {
+  // Search results are uncached: keep them out of prerenders and prefetches.
+  if (!featured) await connection();
+  const { products, total, page, totalPages } = featured
+    ? await getFeaturedProducts(filters.limit)
+    : await getFilteredProducts(filters);
 
   return (
     <div>

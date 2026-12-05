@@ -4,6 +4,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 import { dbConnect, collections } from "@/lib/dbConnect";
 import { ObjectId } from "mongodb";
+import { updateTag } from "next/cache";
+import { PRODUCTS_TAG } from "@/features/products/actions/product.actions";
 
 // ── Helper: admin guard ──
 const requireAdmin = async () => {
@@ -162,6 +164,7 @@ export const addProduct = async (productData) => {
     sold: 0,
     createdAt: new Date().toISOString(),
   });
+  updateTag(PRODUCTS_TAG);
   return { success: result.acknowledged, productId: result.insertedId?.toString() };
 };
 
@@ -170,6 +173,7 @@ export const deleteProduct = async (productId) => {
   await requireAdmin();
   const col = await dbConnect(collections.PRODUCTS);
   const result = await col.deleteOne({ _id: new ObjectId(productId) });
+  updateTag(PRODUCTS_TAG);
   return { success: Boolean(result.deletedCount) };
 };
 
@@ -191,6 +195,7 @@ export const updateProduct = async (productId, updateData) => {
     { _id: new ObjectId(productId) },
     { $set: sanitizedData }
   );
+  updateTag(PRODUCTS_TAG);
   return { success: Boolean(result.modifiedCount) };
 };
 
